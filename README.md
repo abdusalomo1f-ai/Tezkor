@@ -1,0 +1,2 @@
+# Tezkor
+tezkor yetkazish
