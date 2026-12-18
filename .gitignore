@@ -1,32 +1,39 @@
-# Prerequisites
-*.d
+#include <iostream>
+#include <string>
+using namespace std;
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+double masofaKiritish() {
+    double m;
+    cout << "Masofa (km): ";
+    cin >> m;
+    while (m <= 0 || m > 50) {
+        if (m <= 0)
+            cout << "Masofa 0 dan katta bo'lishi kerak. Qayta kiriting: ";
+        else
+            cout << "Masofa limiti 50 km. Qayta kiriting: ";
+        cin >> m;
+    }
+    return m;
+}
 
-# Precompiled Headers
-*.gch
-*.pch
+double umumiyOgirlikHisobla() {
+    int n;
+    cout << "Mahsulotlar soni: ";
+    cin >> n;
+    while (n < 1) {
+        cout << "Kamida 1 ta bo'lishi kerak. Qayta kiriting: ";
+        cin >> n;
+    }
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
+    double jami = 0, w;
+    for (int i = 1; i <= n; i++) {
+        cout << i << "-mahsulot og'irligi (kg): ";
+        cin >> w;
+        while (w <= 0) {
+            cout << "Og'irlik 0 dan katta bo'lsin. Qayta kiriting: ";
+            cin >> w;
+        }
+        jami += w;
+    }
+    return jami;
+}
