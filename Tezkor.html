@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Yetkazib berish narxi hisoblagich</title>
+<meta name="claude:search" content="Uzbek-language creative delivery price calculator with a road-trip scene, parcel boxes and a receipt printer effect. Enter distance, parcel weights, express option, promo code and bonus to get the total.">
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #09090b 0%, #1c0606 60%, #450a0a 100%);
+    color: #e2e8f0;
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px));
+    perspective: 1400px;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Yulduzlar fon */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 70%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 75% 15%, #fde68a, transparent),
+      radial-gradient(1px 1px at 85% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 90%, #bfdbfe, transparent);
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(14px);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.7);
+  }
+
+  /* Yo'l sahnasi: masofaga qarab yuk mashinasi harakatlanadi */
+  .road {
+    position: relative;
+    height: 70px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    overflow: hidden;
+  }
+  .road::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 14px;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #facc15 0 26px, transparent 26px 52px);
+    animation: dashes 0.8s linear infinite;
+  }
+  @keyframes dashes { to { background-position: -52px 0; } }
+  .truck {
+    position: absolute;
+    bottom: 14px;
+    left: 8px;
+    font-size: 34px;
+    transition: left 0.8s cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5));
+  }
+  .truck.bump { animation: bump 0.35s ease-in-out infinite alternate; }
+  @keyframes bump { to { transform: translateY(-2px); } }
+  .road-label {
+    position: absolute; top: 8px; right: 12px;
+    font-size: 12px; color: #94a3b8;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #f8fafc;
+    transform: translateZ(30px);
+  }
+  .sub { margin: 0 0 18px; font-size: 13px; color: #94a3b8; }
+
+  h2 {
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fca5a5;
+    margin: 22px 0 8px;
+  }
+
+  label { display: block; margin: 8px 0 4px; color: #cbd5e1; font-size: 13px; }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    font-size: 15px;
+    background: rgba(15,23,42,0.6);
+    color: #f8fafc;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  input:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.35), 0 10px 24px -8px rgba(239,68,68,0.5);
+    transform: translateY(-2px);
+  }
+
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row input { flex: 1; min-width: 0; }
+
+  button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ef4444, #b91c1c);
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    box-shadow: 0 6px 0 #7f1d1d, 0 12px 20px rgba(0,0,0,0.4);
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.2s;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: translateY(6px); box-shadow: 0 0 0 #7f1d1d, 0 3px 6px rgba(0,0,0,0.4); }
+  button.ghost {
+    background: rgba(148,163,184,0.2);
+    box-shadow: 0 6px 0 rgba(15,23,42,0.6), 0 12px 20px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap;
+  }
+  button.ghost:active { box-shadow: 0 0 0 rgba(15,23,42,0.6); }
+  button.go {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px;
+    font-size: 17px;
+    background: linear-gradient(180deg, #dc2626, #991b1b);
+    box-shadow: 0 8px 0 #450a0a, 0 18px 28px rgba(0,0,0,0.4);
+  }
+  button.go:active { box-shadow: 0 0 0 #450a0a, 0 4px 8px rgba(0,0,0,0.3); }
+
+  /* Parcel qutilar */
+  .parcels { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .parcel {
+    width: 110px;
+    padding: 10px 8px 8px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #d6a86b, #b7844c);
+    color: #3b2412;
+    text-align: center;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.15), 0 10px 18px rgba(0,0,0,0.4);
+    animation: drop 0.5s cubic-bezier(.3,1.5,.5,1) both;
+  }
+  .parcel::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px;
+    margin-left: -4px; background: rgba(255,255,255,0.35); border-radius: 2px;
+  }
+  .parcel { position: relative; }
+  .parcel b { display: block; font-size: 12px; }
+  .parcel input {
+    margin-top: 6px; padding: 6px; font-size: 13px; text-align: center;
+    border-radius: 8px; background: rgba(255,255,255,0.7); color: #3b2412; border: none;
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(0.8); }
+    to   { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  }
+
+  /* Ixtiyoriy qo'shimchalar: bilet kuponlari */
+  .tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ticket {
+    position: relative;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(15,23,42,0.6);
+    border: 1px dashed rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .ticket:hover { transform: translateY(-3px) rotate(-1deg); }
+  .ticket input { width: 18px; height: 18px; accent-color: #ef4444; }
+  .ticket span { font-size: 14px; color: #f1f5f9; }
+  .ticket.on { border-color: #ef4444; background: rgba(239,68,68,0.15); }
+
+  /* Xabarlar */
+  .msg {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(250,204,21,0.15);
+    border: 1px solid rgba(250,204,21,0.4);
+    color: #fde68a;
+    font-size: 14px;
+    display: none;
+  }
+  .msg.show { display: block; animation: pop 0.4s ease-out; }
+  .msg.error { background: rgba(248,113,113,0.15); border-color: rgba(248,113,113,0.5); color: #fecaca; }
+  @keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+  /* Chek: termal printerdan chiqayotgandek */
+  .receipt-wrap { position: relative; margin-top: 26px; }
+  .receipt {
+    position: relative;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 22px 20px 26px;
+    white-space: pre-wrap;
+    display: none;
+    transform-origin: top center;
+    box-shadow: 0 24px 40px -12px rgba(0,0,0,0.6);
+    /* qog'ozning pastki tishli qirrasi */
+    -webkit-mask: linear-gradient(-45deg, transparent 8px, #000 0) 0 100% / 16px 100% repeat-x;
+            mask: linear-gradient(-45deg, transparent 8px, #000 0) 0 100% / 16px 100% repeat-x;
+    padding-bottom: 34px;
+  }
+  .receipt.show { display: block; animation: printOut 0.7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes printOut {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); }
+    to   { clip-path: inset(0 0 0 0);    transform: translateY(0); }
+  }
+  .stamp {
+    position: absolute;
+    right: 18px; bottom: 44px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    color: #16a34a;
+    border: 3px solid #16a34a;
+    border-radius: 8px;
+    padding: 4px 10px;
+    transform: rotate(-12deg) scale(2);
+    opacity: 0;
+    display: none;
+  }
+  .stamp.show { display: block; animation: stamp 0.45s 0.6s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes stamp {
+    to { opacity: 0.9; transform: rotate(-12deg) scale(1); }
+  }
+
+  /* Chek alohida sahifa (#chek) */
+  body:not(.view-chek) .receipt-wrap { display: none; }
+  body.view-chek .road, body.view-chek h1, body.view-chek .sub, body.view-chek h2,
+  body.view-chek label, body.view-chek input, body.view-chek .row,
+  body.view-chek .parcels, body.view-chek .tickets, body.view-chek .msg,
+  body.view-chek .go { display: none !important; }
+  body.view-chek .card { padding: 22px; }
+  .back {
+    display: inline-block;
+    margin: 0 8px 16px 0;
+    background: rgba(148,163,184,0.2);
+    box-shadow: 0 6px 0 rgba(15,23,42,0.6);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .back:active { box-shadow: 0 0 0 rgba(15,23,42,0.6); }
+
+  /* Yorug' fon (skrinshotdagiga o'xshash) */
+  :root { color-scheme: light; }
+  body {
+    background:
+      radial-gradient(circle at 85% 8%, rgba(59,130,246,0.14), transparent 40%),
+      radial-gradient(circle at 8% 92%, rgba(239,68,68,0.07), transparent 40%),
+      linear-gradient(180deg, #f8fbff 0%, #eef6ff 100%);
+    color: #0f172a;
+  }
+  .stars {
+    background-image: radial-gradient(circle, rgba(59,130,246,0.14) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    animation: none;
+    opacity: 1;
+  }
+  .card {
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(15,23,42,0.08);
+    box-shadow: 0 30px 60px -20px rgba(15,23,42,0.18);
+  }
+  h1 { color: #0f172a; }
+  h2 { color: #dc2626; }
+  .sub { color: #64748b; }
+  label, .checkbox label { color: #475569; }
+  .checkbox label { color: #0f172a; }
+  input[type="number"], input[type="text"] { background: #fff; color: #0f172a; border-color: #dbe3ee; }
+  .ticket { background: #fff; border-color: #cbd5e1; }
+  .ticket span { color: #0f172a; }
+  .ticket.on { background: rgba(239,68,68,0.08); }
+  button.ghost, .back { color: #0f172a; background: rgba(15,23,42,0.06); }
+  .msg { background: #fefce8; color: #854d0e; }
+  .msg.error { background: #fef2f2; color: #991b1b; }
+
+  /* Qora fon */
+  :root { color-scheme: dark; }
+  body {
+    background:
+      radial-gradient(circle at 85% 8%, rgba(239,68,68,0.12), transparent 40%),
+      radial-gradient(circle at 8% 92%, rgba(239,68,68,0.06), transparent 40%),
+      #000;
+    color: #f8fafc;
+  }
+  .stars {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.35) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    animation: none;
+    opacity: 0.5;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.9);
+  }
+  h1 { color: #f8fafc; }
+  h2 { color: #fca5a5; }
+  .sub { color: #94a3b8; }
+  label { color: #cbd5e1; }
+  .checkbox label { color: #f8fafc; }
+  input[type="number"], input[type="text"] { background: rgba(15,23,42,0.7); color: #f8fafc; border-color: rgba(255,255,255,0.12); }
+  .ticket { background: rgba(15,23,42,0.7); border-color: rgba(255,255,255,0.2); }
+  .ticket span { color: #f1f5f9; }
+  .ticket.on { background: rgba(239,68,68,0.15); }
+  button.ghost, .back { color: #fff; background: rgba(148,163,184,0.2); }
+  .msg { background: rgba(250,204,21,0.15); color: #fde68a; }
+  .msg.error { background: rgba(248,113,113,0.15); color: #fecaca; }
+
+  /* Ranglarni taqsimlash: har bo'lim o'z rangida */
+  h2:nth-of-type(1) { color: #fca5a5; }
+  h2:nth-of-type(2) { color: #93c5fd; }
+  h2:nth-of-type(3) { color: #86efac; }
+  button.ghost, .back { color: #bfdbfe; background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.35); }
+  .ticket:nth-child(odd) { border-color: rgba(59,130,246,0.35); }
+  .ticket.on { border-color: #ef4444; }
+  .parcel:nth-child(3n+1) { background: linear-gradient(180deg, #d6a86b, #b7844c); }
+  .parcel:nth-child(3n+2) { background: linear-gradient(180deg, #93c5fd, #3b82f6); color: #0b1220; }
+  .parcel:nth-child(3n) { background: linear-gradient(180deg, #86efac, #16a34a); color: #052e16; }
+  .parcel input { background: rgba(255,255,255,0.8); }
+  .msg { border-left: 4px solid #facc15; }
+  .msg.error { border-left: 4px solid #f87171; }
+  .road-label { color: #fca5a5; }
+
+  /* Banner: TEZKOR YETKAZISH (sinflari bn- bilan ajratilgan) */
+  .bn-banner {
+    --red: #e10600;
+    --red-dark: #8c0000;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    min-height: 200px;
+    overflow: hidden;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255, 40, 40, 0.25), transparent 60%),
+      linear-gradient(180deg, #2a2f3a 0%, #151920 45%, #1b1f27 100%);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .bn-city {
+    position: absolute; inset: 0 0 40% 0;
+    background:
+      linear-gradient(90deg, transparent 0 8%, #3b434f 8% 14%, transparent 14% 22%, #2f3642 22% 31%, transparent 31% 40%, #404856 40% 47%, transparent 47% 58%, #2c323c 58% 66%, transparent 66% 75%, #3a414d 75% 83%, transparent 83%);
+    opacity: 0.5; filter: blur(3px);
+  }
+  .bn-road {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 40%;
+    background: linear-gradient(180deg, #1a1d24, #0d0f14);
+    transform: perspective(400px) rotateX(18deg);
+    transform-origin: bottom; overflow: hidden;
+  }
+  .bn-lane {
+    position: absolute; left: -10%; right: -10%; top: 45%; height: 6px;
+    background: repeating-linear-gradient(90deg, #ffffff 0 70px, transparent 70px 140px);
+    opacity: 0.7;
+    animation: bn-move 0.6s linear infinite;
+  }
+  @keyframes bn-move {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-140px); }
+  }
+  .bn-speed {
+    position: absolute; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, transparent, var(--red));
+    opacity: 0.9;
+    filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.8));
+  }
+  .bn-s1 { top: 28%; right: 30%; width: 42%; }
+  .bn-s2 { top: 36%; right: 26%; width: 36%; height: 2px; }
+  .bn-s3 { top: 44%; right: 34%; width: 28%; height: 2px; }
+  .bn-s4 { top: 22%; right: 40%; width: 22%; height: 2px; }
+  .bn-rider {
+    position: absolute; left: 3%; bottom: 14%; width: 40%; height: auto;
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6));
+  }
+  .bn-km {
+    position: absolute; top: 14px; left: 16px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 60, 60, 0.5);
+    color: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0.5px;
+  }
+  .bn-title { position: absolute; right: 3%; top: 8%; width: 56%; text-align: left; }
+  .bn-stopwatch { position: absolute; right: -6%; top: -22%; width: 34%; aspect-ratio: 1; }
+  .bn-big {
+    display: block; font-weight: 900; font-style: italic;
+    font-size: clamp(22px, 5vw, 52px); line-height: 0.95; letter-spacing: -1px;
+    color: #e5e7eb;
+    text-shadow: 0 3px 0 #6b7280, 0 6px 12px rgba(0, 0, 0, 0.6);
+  }
+  .bn-red {
+    display: block; margin-top: 4px; font-weight: 900; font-style: italic;
+    font-size: clamp(20px, 4.6vw, 46px); line-height: 0.95; letter-spacing: -1px;
+    color: var(--red);
+    text-shadow: 0 3px 0 #5a0000, 0 6px 14px rgba(255, 0, 0, 0.5);
+  }
+  .bn-swoosh {
+    position: absolute; left: 30%; right: 2%; bottom: 8%; height: 14%;
+    background: linear-gradient(90deg, transparent, var(--red) 40%, var(--red-dark));
+    clip-path: polygon(0 100%, 12% 40%, 100% 0, 92% 100%);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  }
+  @media (max-width: 600px) {
+    .bn-rider { width: 46%; bottom: 10%; }
+    .bn-title { width: 60%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stars, .road::before, .truck.bump, .parcel, .msg.show, .receipt.show, .stamp.show { animation: none; }
+    .stamp.show { opacity: 0.9; transform: rotate(-12deg); }
+  }
+  @media (max-width: 500px) {
+    .card { padding: 18px; }
+    .tickets { grid-template-columns: 1fr; }
+    .parcel { width: 96px; }
+  }
+  /* Kirish ekrani (2 soniya) */
+  .splash {
+    position: fixed; inset: 0; z-index: 100;
+    background: #0b0b0f url('/_blob/21dc5986696a2459fa246828e23ba087') center / cover no-repeat;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+  .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true"></div>
+<div class="stars"></div>
+
+<div class="scene" id="scene">
+  <div class="card">
+    <div class="bn-banner" aria-label="Tezkor yetkazish">
+      <div class="bn-city"></div>
+      <div class="bn-road"><div class="bn-lane"></div></div>
+      <div class="bn-speed bn-s1"></div>
+      <div class="bn-speed bn-s2"></div>
+      <div class="bn-speed bn-s3"></div>
+      <div class="bn-speed bn-s4"></div>
+      <span class="bn-km" id="bnKm">0 km</span>
+      <svg class="bn-rider" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="300" cy="180" r="40" fill="#111"/>
+        <circle cx="300" cy="180" r="18" fill="#9ca3af"/>
+        <circle cx="90" cy="180" r="45" fill="#111"/>
+        <circle cx="90" cy="180" r="20" fill="#9ca3af"/>
+        <path d="M40 150 Q60 90 140 100 L250 100 Q300 105 330 130 L330 160 L200 170 L110 170 Z" fill="#e10600"/>
+        <path d="M140 100 L120 60 L160 60 L185 100 Z" fill="#b00000"/>
+        <path d="M40 130 L70 70 L95 70 L80 130 Z" fill="#e10600"/>
+        <rect x="62" y="48" width="48" height="10" rx="4" fill="#222"/>
+        <circle cx="58" cy="132" r="9" fill="#fff7b0"/>
+        <path d="M180 60 Q200 30 235 55 L240 100 L185 100 Z" fill="#1f2937"/>
+        <path d="M190 100 Q200 40 230 50 Q245 60 240 100 Z" fill="#c1121f"/>
+        <circle cx="222" cy="40" r="28" fill="#111"/>
+        <path d="M200 42 Q222 30 246 42 L244 52 Q222 46 200 52 Z" fill="#e10600" opacity="0.8"/>
+        <rect x="235" y="40" width="120" height="100" rx="10" fill="#e10600"/>
+        <rect x="235" y="40" width="120" height="14" rx="6" fill="#b00000"/>
+        <circle cx="290" cy="90" r="18" fill="none" stroke="#fff" stroke-width="5"/>
+        <line x1="290" y1="90" x2="290" y2="78" stroke="#fff" stroke-width="4"/>
+        <line x1="290" y1="90" x2="300" y2="90" stroke="#fff" stroke-width="4"/>
+      </svg>
+      <div class="bn-title">
+        <svg class="bn-stopwatch" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="42" y="2" width="16" height="8" rx="2" fill="#e10600"/>
+          <circle cx="50" cy="56" r="40" fill="#111" stroke="#d9dde3" stroke-width="6"/>
+          <line x1="50" y1="56" x2="50" y2="28" stroke="#e10600" stroke-width="4" stroke-linecap="round"/>
+          <line x1="50" y1="56" x2="70" y2="46" stroke="#e10600" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="50" cy="56" r="4" fill="#e10600"/>
+        </svg>
+        <span class="bn-big">TEZKOR</span>
+        <span class="bn-red">YETKAZISH</span>
+      </div>
+      <div class="bn-swoosh"></div>
+    </div>
+    <h1>🚚 Yetkazib berish hisoblagich</h1>
+    <p class="sub">Masofani kiriting, mashina yo'lga chiqadi. Qutilarni qo'shing, chek esa o'zi chiqadi.</p>
+
+
+    <h2>1 · Masofa</h2>
+    <label for="masofa">Masofa (km), 0 dan katta, 50 gacha</label>
+    <input type="number" id="masofa" min="0.1" max="50" step="0.1" placeholder="Masalan: 12.5">
+
+    <h2>2 · Qutilar</h2>
+    <div class="row">
+      <input type="number" id="soni" min="1" step="1" placeholder="Nechta quti? (kamida 1)">
+      <button class="ghost" onclick="mahsulotMaydonlariniYarat()">Qutilarni joylash</button>
+    </div>
+    <div class="parcels" id="mahsulotlar"></div>
+
+    <h2>3 · Qo'shimcha</h2>
+    <div class="tickets">
+      <label class="ticket" id="tezkorWrap">
+        <input type="checkbox" id="tezkor" onchange="toggleTicket('tezkorWrap', this.checked)">
+        <span>⚡ Tezkor yetkazish (+25%)</span>
+      </label>
+    </div>
+
+    <label for="promo" style="margin-top:16px">Promokod (START10, VIP20 yoki bo'sh)</label>
+    <input type="text" id="promo" placeholder="Masalan: START10">
+
+    <label for="bonus" style="margin-top:14px">Bonus (so'm)</label>
+    <input type="number" id="bonus" min="0" step="1" placeholder="0">
+
+    <button class="go" onclick="hisobla()">🧾 Hisoblash va chek chiqarish</button>
+
+    <div class="msg" id="xabar"></div>
+
+    <div class="receipt-wrap">
+      <button class="back" onclick="formgaQaytish()">← Yangi hisob</button>
+      <button class="back" onclick="chekNusxa(this)">📋 Nusxa olish</button>
+      <div class="receipt" id="chek"></div>
+      <div class="stamp" id="muhr">TO'LANDI</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let chekRaqami = 0;
+
+/* Sahifa ochilganda rasm 2 soniya ko'rsatiladi */
+setTimeout(() => {
+  document.getElementById("splash").classList.add("hide");
+}, 2000);
+
+/* Sahna sichqoncha bilan silliq egiladi */
+const scene = document.getElementById("scene");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tX = 0, tY = 0, cX = 0, cY = 0;
+document.addEventListener("mousemove", (e) => {
+  tX = (e.clientX / window.innerWidth - 0.5) * 2;
+  tY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+document.documentElement.addEventListener("mouseleave", () => { tX = 0; tY = 0; });
+function animateScene() {
+  cX += (tX - cX) * 0.08;
+  cY += (tY - cY) * 0.08;
+  scene.style.transform = `rotateY(${cX * 5}deg) rotateX(${-cY * 4}deg)`;
+  requestAnimationFrame(animateScene);
+}
+if (!reduceMotion) animateScene();
+
+/* Masofa kiritilganda yuk mashinasi yo'lda siljiydi */
+const masofaEl = document.getElementById("masofa");
+function yolniYangila() {
+  const m = parseFloat(masofaEl.value);
+  const ratio = isNaN(m) ? 0 : Math.min(Math.max(m, 0), 50) / 50;
+  document.getElementById("bnKm").textContent = `${isNaN(m) ? 0 : m} km`;
+}
+masofaEl.addEventListener("input", yolniYangila);
+
+function toggleTicket(id, on) {
+  document.getElementById(id).classList.toggle("on", on);
+}
+
+/* Ko'rinishni boshqarish: "#chek" bo'lsa chek sahifasi, aks holda hisoblagich */
+function chekniKorsat() {
+  const chekEl = document.getElementById("chek");
+  const muhr = document.getElementById("muhr");
+  let matn = null;
+  try { matn = localStorage.getItem("oxirgiChek"); } catch (e) {}
+  if (!matn) {
+    chekEl.textContent = "Hozircha chek yo'q. Avval hisoblang.";
+    chekEl.className = "receipt show";
+    muhr.className = "stamp";
+    return;
+  }
+  chekEl.textContent = matn;
+  chekEl.className = "receipt show";
+  muhr.className = "stamp show";
+}
+
+function showView() {
+  const chekRejimi = location.hash === "#chek";
+  document.body.classList.toggle("view-chek", chekRejimi);
+  if (chekRejimi) {
+    chekniKorsat();
+  } else {
+    document.getElementById("chek").className = "receipt";
+    document.getElementById("muhr").className = "stamp";
+  }
+}
+
+function formgaQaytish() {
+  location.hash = "";
+  showView();
+}
+
+function chekNusxa(btn) {
+  const matn = document.getElementById("chek").textContent;
+  navigator.clipboard.writeText(matn).then(() => {
+    btn.textContent = "✅ Nusxalandi";
+    setTimeout(() => { btn.textContent = "📋 Nusxa olish"; }, 1500);
+  }).catch(() => {
+    btn.textContent = "Nusxalab bo'lmadi";
+  });
+}
+
+window.addEventListener("hashchange", showView);
+showView();
+
+function xabarKorsat(matn, xato = false) {
+  const el = document.getElementById("xabar");
+  el.textContent = matn;
+  el.className = "msg show" + (xato ? " error" : "");
+}
+function xabarYashir() {
+  const el = document.getElementById("xabar");
+  el.className = "msg";
+  el.textContent = "";
+}
+
+function sonFormat(n) {
+  return Math.round(n).toLocaleString("uz-UZ").replace(/,/g, " ");
+}
+
+function masofaOlish() {
+  const m = parseFloat(masofaEl.value);
+  if (isNaN(m) || m <= 0) throw new Error("Masofa 0 dan katta bo'lishi kerak.");
+  if (m > 50) throw new Error("Masofa limiti 50 km.");
+  return m;
+}
+
+function mahsulotMaydonlariniYarat() {
+  xabarYashir();
+  const n = parseInt(document.getElementById("soni").value);
+  const box = document.getElementById("mahsulotlar");
+  box.innerHTML = "";
+  if (isNaN(n) || n < 1) {
+    xabarKorsat("Kamida 1 ta quti bo'lishi kerak.", true);
+    return;
+  }
+  for (let i = 1; i <= n; i++) {
+    const p = document.createElement("div");
+    p.className = "parcel";
+    p.style.animationDelay = `${(i - 1) * 0.12}s`;
+    const b = document.createElement("b");
+    b.textContent = `📦 ${i}-quti`;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.className = "og";
+    input.min = "0.01";
+    input.step = "0.01";
+    input.placeholder = "kg";
+    p.append(b, input);
+    box.appendChild(p);
+  }
+}
+
+function umumiyOgirlikOlish() {
+  const inputs = document.querySelectorAll(".og");
+  if (inputs.length === 0) throw new Error("Avval qutilarni joylang.");
+  let jami = 0;
+  inputs.forEach((inp, i) => {
+    const w = parseFloat(inp.value);
+    if (isNaN(w) || w <= 0) {
+      throw new Error(`${i + 1}-quti og'irligi 0 dan katta bo'lsin.`);
+    }
+    jami += w;
+  });
+  return jami;
+}
+
+function asosiyNarxHisobla(masofa, ogirlik, tezkor) {
+  let narx = masofa * 2500;
+  if (ogirlik <= 5) {
+    narx += 0;
+  } else if (ogirlik <= 15) {
+    narx += ogirlik * 2000;
+  } else {
+    narx += ogirlik * 3500 + 15000;
+  }
+  if (tezkor) narx *= 1.25;
+  return narx;
+}
+
+function promokodChegirma(promo, asosiy) {
+  if (promo === "START10") {
+    return asosiy * 0.10;
+  } else if (promo === "VIP20") {
+    if (asosiy > 60000) {
+      return asosiy * 0.20;
+    } else {
+      xabarKorsat("Eslatma: VIP20 faqat 60 000 so'mdan yuqori buyurtmada ishlaydi.");
+      return 0;
+    }
+  }
+  return 0;
+}
+
+function bonusChegirma(bonus, qoldiq) {
+  const maxBonus = qoldiq * 0.30;
+  if (bonus > maxBonus) {
+    xabarKorsat(`Eslatma: Bonus ko'pi bilan 30% (${sonFormat(maxBonus)} so'm) qo'llanildi.`);
+    return maxBonus;
+  }
+  return bonus;
+}
+
+function hisobla() {
+  xabarYashir();
+  const chekEl = document.getElementById("chek");
+  const muhr = document.getElementById("muhr");
+  chekEl.className = "receipt";
+  muhr.className = "stamp";
+
+  try {
+    const masofa = masofaOlish();
+    const ogirlik = umumiyOgirlikOlish();
+    const tezkor = document.getElementById("tezkor").checked;
+    const promo = document.getElementById("promo").value.trim().toUpperCase();
+    const bonusKiritilgan = parseFloat(document.getElementById("bonus").value) || 0;
+
+    const asosiy = asosiyNarxHisobla(masofa, ogirlik, tezkor);
+    const promoCheg = promokodChegirma(promo, asosiy);
+    const qoldiq = asosiy - promoCheg;
+    const bonusCheg = bonusChegirma(bonusKiritilgan, qoldiq);
+    const yakuniy = qoldiq - bonusCheg;
+
+    chekRaqami++;
+    const satrlar = [
+      `      ~~~ CHEK #${chekRaqami} ~~~`,
+      ``,
+      `Masofa: ${masofa} km`,
+      `Og'irlik: ${ogirlik.toFixed(2)} kg`,
+      `Tezkor: ${tezkor ? "Ha" : "Yo'q"}`,
+      `Promokod: ${promo || "yo'q"}`,
+      ``,
+      `Asosiy narx: ${sonFormat(asosiy)} so'm`,
+      `Promokod chegirmasi: -${sonFormat(promoCheg)} so'm`,
+      `Bonus chegirmasi: -${sonFormat(bonusCheg)} so'm`,
+      `------------------------------`,
+      `JAMI TO'LOV: ${sonFormat(yakuniy)} so'm`,
+      ``,
+      `Rahmat, yo'lingiz bexatar bo'lsin! 🚚`
+    ];
+    const matn = satrlar.join("\n");
+    try { localStorage.setItem("oxirgiChek", matn); } catch (err) {}
+    location.hash = "chek";
+    showView();
+  } catch (e) {
+    xabarKorsat(e.message, true);
+  }
+}
+</script>
+</body>
+</html>
